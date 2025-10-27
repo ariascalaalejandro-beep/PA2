@@ -11,39 +11,45 @@ import java.util.Scanner;
  * @author Drakyc AlarkaSG
  */
 public class Inventario {
-    private List<Recompensa> lista;
+    private List<Articulo> articulos;
 
-    public Inventario() { lista = new ArrayList<>(); }
+    public Inventario() {
+        articulos = new ArrayList<>();
+    }
 
-    public void agregar(Recompensa r) { lista.add(r); }
+    public void agregarArticulo(Articulo a) {
+        if (a != null) articulos.add(a);
+    }
 
     public void listar() {
-        if (lista.isEmpty()) System.out.println("No tienes recompensas.");
-        else {
-            System.out.println("Inventario:");
-            for (Recompensa r : lista) System.out.println(" - " + r);
+        if (articulos.isEmpty()) {
+            System.out.println("Inventario vacío.");
+            return;
+        }
+        System.out.println("\n--- INVENTARIO ---");
+        for (int i = 0; i < articulos.size(); i++) {
+            System.out.println((i + 1) + ") " + articulos.get(i));
         }
     }
-    
+
     public Articulo elegirArticulo(Scanner sc) {
-    if (articulos.isEmpty()) {
-        System.out.println("Tu inventario está vacío.");
+        listar();
+        if (articulos.isEmpty()) return null;
+
+        System.out.print("Selecciona el número del artículo: ");
+        String entrada = sc.nextLine().trim();
+        try {
+            int idx = Integer.parseInt(entrada) - 1;
+            if (idx >= 0 && idx < articulos.size()) {
+                return articulos.get(idx);
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Entrada no válida.");
+        }
         return null;
     }
-    System.out.println("\n--- INVENTARIO ---");
-    for (int i = 0; i < articulos.size(); i++) {
-        System.out.println((i + 1) + ") " + articulos.get(i));
-    }
-    System.out.print("Selecciona número de artículo: ");
-    try {
-        int idx = Integer.parseInt(sc.nextLine()) - 1;
-        if (idx >= 0 && idx < articulos.size()) {
-            return articulos.get(idx);
-        }
-    } catch (NumberFormatException e) {
-        System.out.println("Entrada inválida.");
-    }
-    return null;
-}
-}
 
+    public List<Articulo> getArticulos() {
+        return articulos;
+    }
+}

@@ -4,8 +4,11 @@
  */
 package Dominio;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.Scanner;
 import java.util.stream.Collectors;
 /**
  *
@@ -13,34 +16,35 @@ import java.util.stream.Collectors;
  */
 public class Cuestionario {
     private List<Pregunta> preguntas;
+    
 
-    public Cuestionario(List<Pregunta> preguntas) { this.preguntas = preguntas; }
-
-    public static Cuestionario crearAleatorio(Subtema s, int n) {
-        List<Pregunta> lista = s.getPreguntas();
-        if (lista.isEmpty()) return new Cuestionario(lista);
-        if (lista.size() <= n) return new Cuestionario(lista);
-        Random r = new Random();
-        List<Pregunta> elegidas = r.ints(0, lista.size()).distinct().limit(n)
-                .mapToObj(lista::get).collect(Collectors.toList());
-        return new Cuestionario(elegidas);
+    public Cuestionario(List<Pregunta> preguntas) {
+        this.preguntas = preguntas;
     }
 
-    public int ejecutarYCalificar(java.util.Scanner sc) {
-        if (preguntas == null || preguntas.isEmpty()) {
-            System.out.println("No hay preguntas para este subtema.");
-            return 0;
-        }
+    public int realizar(Scanner sc) {
         int aciertos = 0;
-        int i = 1;
         for (Pregunta p : preguntas) {
-            p.mostrar(i++);
-            System.out.print("Respuesta (numero): ");
-            int r;
-            try { r = Integer.parseInt(sc.nextLine()) - 1; } catch (Exception ex) { r = -1; }
-            if (p.esCorrecta(r)) { System.out.println("✔️ Correcto!"); aciertos++; }
-            else System.out.println("✖️ Incorrecto.");
+            System.out.println("\n❓ " + p.getEnunciado());
+            List<String> opciones = p.getOpciones();
+            for (int i = 0; i < opciones.size(); i++) {
+                System.out.println((i + 1) + ") " + opciones.get(i));
+            }
+            System.out.print("Tu respuesta: ");
+            String resp = sc.nextLine().trim();
+            try {
+                int seleccion = Integer.parseInt(resp) - 1;
+                if (p.validarRespuesta(seleccion)) {
+                    aciertos++;
+                    System.out.println("Correcto!");
+                } else {
+                    System.out.println("Incorrecto. La respuesta era: " + p.getRespuestaCorrecta());
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("⚠️ Opción inválida.");
+            }
         }
+        System.out.println("\nResultado: " + aciertos + "/" + preguntas.size());
         return aciertos;
     }
 }

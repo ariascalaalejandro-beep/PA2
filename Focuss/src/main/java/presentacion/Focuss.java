@@ -4,6 +4,7 @@
 
 package presentacion;
 
+import Logica.GestorMaterias;
 import Dominio.Articulo;
 import Dominio.Materia;
 import Dominio.Usuario;
@@ -14,6 +15,7 @@ import Logica.GestorTienda;
 import Logica.GestorUsuarios;
 import Dominio.*;
 import Logica.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -31,16 +33,20 @@ public class Focuss {
     private static Scanner sc = new Scanner(System.in);
 
     public static void main(String[] args) {
-        gestorUsuarios = new GestorUsuarios();
-        gestorMaterias = new GestorMaterias();
-        gestorPomodoro = new GestorPomodoro();
-        gestorCuestionarios = new GestorCuestionarios();
-        gestorTienda = new GestorTienda();
+    gestorUsuarios = new GestorUsuarios();
+    gestorMaterias = new GestorMaterias();
+    gestorPomodoro = new GestorPomodoro();
+    gestorCuestionarios = new GestorCuestionarios();
+    gestorTienda = new GestorTienda();
 
-        while (true) {
-            if (usuarioActivo == null) pantallaLogin();
-            else pantallaPrincipal();
-        }
+    // Crea un admin por defecto para pruebas
+    gestorUsuarios.registrar("Admin", "admin@focus.com", "admin123", true);
+
+    while (true) {
+        if (usuarioActivo == null) pantallaLogin();
+        else if (usuarioActivo instanceof Administrador) menuAdministrador();
+        else pantallaPrincipal();
+    }
     }
 
     private static void pantallaLogin() {
@@ -58,37 +64,21 @@ public class Focuss {
         }
     }
 
-    private static void registrar() {
-        System.out.print("Nombre: ");
-        String n = sc.nextLine();
-
-        String e;
-        while (true) {
-            System.out.print("Email: ");
-            e = sc.nextLine().trim();
-            if (!e.contains("@") || !e.contains(".")) {
-                System.out.println("Correo inválido. Debe contener '@' y '.'.");
-                continue;
-            }
-            if (gestorUsuarios.correoExistente(e)) {
-                System.out.println("Ese correo ya está registrado.");
-                continue;
-            }
-            break;
-        }
-
-        System.out.print("Password: ");
-        String p = sc.nextLine();
-        gestorUsuarios.registrar(n, e, p);
-        System.out.println("Usuario registrado. Inicia sesión.");
-    }
+  private static void registrar() {
+    System.out.print("Nombre: "); String n = sc.nextLine();
+    System.out.print("Email: "); String e = sc.nextLine();
+    System.out.print("Password: "); String p = sc.nextLine();
+    System.out.print("¿Registrar como administrador? (s/n): ");
+    boolean esAdmin = sc.nextLine().equalsIgnoreCase("s");
+    gestorUsuarios.registrar(n, e, p, esAdmin);
+}
 
     private static void login() {
         System.out.print("Email: ");
         String e = sc.nextLine();
         System.out.print("Password: ");
         String p = sc.nextLine();
-        Usuario u = gestorUsuarios.login(e, p);
+            Usuario u = gestorUsuarios.login(e, p);
         if (u != null) { usuarioActivo = u; System.out.println("Bienvenido " + u.getNombre()); }
         else System.out.println("Credenciales inválidas.");
     }
@@ -99,7 +89,7 @@ public class Focuss {
         System.out.println("2) Avatar");
         System.out.println("3) Tienda");
         System.out.println("4) Materias");
-        System.out.println("5) Recompensas / Inventario");
+        System.out.println("5) Inventario");
         System.out.println("6) Configuración");
         System.out.println("7) Cerrar sesión");
         System.out.print("Opción: ");
@@ -133,51 +123,90 @@ public class Focuss {
     String op = sc.nextLine();
 
     switch (op) {
-        case "1":
-            Articulo a = usuarioActivo.getInventario().elegirArticulo(sc);
-            if (a != null) {
-                usuarioActivo.getAvatar().equipar(a);
+    case "1":
+        Articulo a = usuarioActivo.getInventario().elegirArticulo(sc);
+        if (a != null) {
+            usuarioActivo.getAvatar().equipar(a);
+        }
+        break;
+
+    case "2":
+        return;
+
+    default:
+        System.out.println("⚠️ Opción inválida.");
+}
+   }
+
+    // MENU MATERIAS
+  private static void menuMaterias() {
+    while (true) {
+        System.out.println("\n--- MATERIAS ---");
+
+        List<Materia> disponibles = gestorMaterias.getMateriasDisponibles();
+        List<Materia> personales = usuarioActivo.getMaterias();
+
+        System.out.println("\nTus materias actuales:");
+        if (personales.isEmpty()) {
+            System.out.println("  (No has añadido ninguna aún)");
+        } else {
+            for (int i = 0; i < personales.size(); i++) {
+                System.out.println("  " + (i + 1) + ") " + personales.get(i).getNombre());
             }
-            break;
-        case "2":
+        }
+
+        System.out.println("\nOpciones:");
+        System.out.println("a) Añadir una materia disponible");
+        System.out.println("v) Volver");
+        System.out.print("Selecciona materia (número) o opción: ");
+        String op = sc.nextLine().trim();
+
+        if (op.equalsIgnoreCase("v")) return;
+
+        if (op.equalsIgnoreCase("a")) {
+            añadirMateriaDisponible(disponibles);
+            continue;
+        }
+
+        try {
+            int idx = Integer.parseInt(op) - 1;
+            if (idx < 0 || idx >= personales.size()) {
+                System.out.println("⚠️ Índice inválido.");
+                continue;
+            }
+            entrarMateria(personales.get(idx));
+        } catch (NumberFormatException ex) {
+            System.out.println("⚠️ Opción inválida.");
+        }
+    }
+}
+  
+  
+  
+  
+   
+    
+    private static void añadirMateriaDisponible(List<Materia> disponibles) {
+    System.out.println("\n--- MATERIAS DISPONIBLES ---");
+    for (int i = 0; i < disponibles.size(); i++) {
+        System.out.println((i + 1) + ") " + disponibles.get(i).getNombre());
+    }
+    System.out.print("Selecciona una materia para añadir: ");
+    String op = sc.nextLine();
+    try {
+        int idx = Integer.parseInt(op) - 1;
+        if (idx < 0 || idx >= disponibles.size()) {
+            System.out.println("⚠️ Índice inválido.");
             return;
-        default:
-            System.out.println("Opción inválida.");
+        }
+        Materia seleccionada = disponibles.get(idx);
+        usuarioActivo.agregarMateria(seleccionada);
+        System.out.println("✅ Materia '" + seleccionada.getNombre() + "' añadida a tu lista.");
+    } catch (NumberFormatException e) {
+        System.out.println("⚠️ Opción inválida.");
     }
 }
 
-    // MENU MATERIAS
-    private static void menuMaterias() {
-        while (true) {
-            System.out.println("\n---MATERIAS DEL USUARIO ---");
-            List<Materia> personales = usuarioActivo.getMateriasUsuario();
-            if (personales.isEmpty()) System.out.println("(No tienes materias añadidas aún)");
-            else {
-                for (int i = 0; i < personales.size(); i++) System.out.println((i+1) + ") " + personales.get(i).getNombre());
-            }
-
-            System.out.println("\na) Añadir materia");
-            System.out.println("e) Eliminar materia");
-            System.out.println("v) Volver");
-            System.out.print("Selecciona materia (número) o opción: ");
-            String op = sc.nextLine();
-
-            if (op.equalsIgnoreCase("v")) return;
-            if (op.equalsIgnoreCase("a")) { mostrarMateriasDisponibles(); continue; }
-            if (op.equalsIgnoreCase("e")) { eliminarMateriaUsuario(); continue; }
-
-            if (personales.isEmpty()) { System.out.println("No hay materias para seleccionar. Añade primero."); continue; }
-
-            try {
-                int idx = Integer.parseInt(op) - 1;
-                if (idx < 0 || idx >= personales.size()) { System.out.println("Índice inválido."); continue; }
-                Materia seleccion = personales.get(idx);
-                entrarMateria(seleccion);
-            } catch (NumberFormatException ex) {
-                System.out.println("Opción inválida. Escribe un número, 'a', 'e' o 'v'.");
-            }
-        }
-    }
 
     private static void mostrarMateriasDisponibles() {
         List<Materia> disponibles = gestorMaterias.getMateriasDisponibles();
@@ -212,6 +241,152 @@ public class Focuss {
         } catch (NumberFormatException e) { System.out.println("Opción inválida."); }
     }
 
+    
+     private static void menuAdministrador() {
+    while (true) {
+        System.out.println("\n=== MENÚ ADMINISTRADOR ===");
+        System.out.println("1) Ver preguntas");
+        System.out.println("2) Agregar pregunta");
+        System.out.println("3) Editar pregunta");
+        System.out.println("4) Eliminar pregunta");
+        System.out.println("5) Volver al login");
+        System.out.print("Opción: ");
+        String op = sc.nextLine();
+
+        switch (op) {
+            case "1": verPreguntasAdmin(); break;
+            case "2": agregarPreguntaAdmin(); break;
+            case "3": editarPreguntaAdmin(); break;
+            case "4": eliminarPreguntaAdmin(); break;
+            case "5": usuarioActivo = null; return;
+            default: System.out.println("Opción inválida.");
+        }
+    }
+}
+
+private static void verPreguntasAdmin() {
+    Subtema s = seleccionarSubtema();
+    if (s == null) return;
+    ((Administrador) usuarioActivo).mostrarPreguntas(s);
+}
+
+private static void agregarPreguntaAdmin() {
+    Subtema s = seleccionarSubtema();
+    if (s == null) return;
+    System.out.print("Enunciado: ");
+    String texto = sc.nextLine();
+
+    List<String> opciones = new ArrayList<>();
+    for (int i = 1; i <= 3; i++) {
+        System.out.print("Opción " + i + ": ");
+        opciones.add(sc.nextLine());
+    }
+
+    int correcta = -1;
+    while (correcta < 1 || correcta > 3) {
+        System.out.print("Número de opción correcta (1-3): ");
+        try {
+            correcta = Integer.parseInt(sc.nextLine());
+        } catch (NumberFormatException e) {
+            correcta = -1;
+        }
+    }
+
+    ((Administrador) usuarioActivo).agregarPregunta(s, new Pregunta(texto, opciones, correcta - 1));
+}
+
+private static void editarPreguntaAdmin() {
+    Subtema s = seleccionarSubtema();
+    if (s == null) return;
+
+    ((Administrador) usuarioActivo).mostrarPreguntas(s);
+    System.out.print("Número de pregunta a editar: ");
+    try {
+        int idx = Integer.parseInt(sc.nextLine()) - 1;
+        System.out.print("Nuevo enunciado: ");
+        String nuevo = sc.nextLine();
+        ((Administrador) usuarioActivo).editarPregunta(s, idx, nuevo);
+    } catch (Exception e) {
+        System.out.println("❌ Error al editar: índice inválido.");
+    }
+}
+
+private static void eliminarPreguntaAdmin() {
+    Subtema s = seleccionarSubtema();
+    if (s == null) return;
+
+    ((Administrador) usuarioActivo).mostrarPreguntas(s);
+    System.out.print("Número de pregunta a eliminar: ");
+    try {
+        int idx = Integer.parseInt(sc.nextLine()) - 1;
+        ((Administrador) usuarioActivo).eliminarPregunta(s, idx);
+    } catch (Exception e) {
+        System.out.println("❌ Error al eliminar: índice inválido.");
+    }
+}
+
+private static Subtema seleccionarSubtema() {
+    List<Materia> materias = gestorMaterias.getMateriasDisponibles();
+    if (materias == null || materias.isEmpty()) {
+        System.out.println("⚠️ No hay materias disponibles.");
+        return null;
+    }
+
+    // Mostrar materias
+    System.out.println("\n--- MATERIAS DISPONIBLES ---");
+    for (int i = 0; i < materias.size(); i++) {
+        System.out.println((i + 1) + ") " + materias.get(i).getNombre());
+    }
+    System.out.println("v) Volver / Cancelar");
+    System.out.print("Selecciona la materia (número) o 'v': ");
+    String entrada = sc.nextLine().trim();
+    if (entrada.equalsIgnoreCase("v")) return null;
+
+    int mIdx;
+    try {
+        mIdx = Integer.parseInt(entrada) - 1;
+    } catch (NumberFormatException e) {
+        System.out.println("⚠️ Opción inválida.");
+        return null;
+    }
+    if (mIdx < 0 || mIdx >= materias.size()) {
+        System.out.println("⚠️ Índice de materia inválido.");
+        return null;
+    }
+
+    Materia mat = materias.get(mIdx);
+    List<Subtema> subs = mat.getSubtemas();
+    if (subs == null || subs.isEmpty()) {
+        System.out.println("⚠️ La materia seleccionada no tiene subtemas.");
+        return null;
+    }
+
+    // Mostrar subtemas
+    System.out.println("\n--- SUBTEMAS DE " + mat.getNombre() + " ---");
+    for (int i = 0; i < subs.size(); i++) {
+        System.out.println((i + 1) + ") " + subs.get(i).getTitulo());
+    }
+    System.out.println("v) Volver / Cancelar");
+    System.out.print("Selecciona el subtema (número) o 'v': ");
+    entrada = sc.nextLine().trim();
+    if (entrada.equalsIgnoreCase("v")) return null;
+
+    int sIdx;
+    try {
+        sIdx = Integer.parseInt(entrada) - 1;
+    } catch (NumberFormatException e) {
+        System.out.println("⚠️ Opción inválida.");
+        return null;
+    }
+    if (sIdx < 0 || sIdx >= subs.size()) {
+        System.out.println("⚠️ Índice de subtema inválido.");
+        return null;
+    }
+
+    return subs.get(sIdx);
+}
+        
+        
     // ENTRAR MATERIA
     private static void entrarMateria(Materia m) {
         while (true) {
@@ -269,7 +444,7 @@ public class Focuss {
 
     private static void mostrarTienda() {
         while (true) {
-            System.out.println("\n--- 🛒 TIENDA ---");
+            System.out.println("\n---TIENDA ---");
             System.out.println("Monedas disponibles: " + usuarioActivo.getEstadistica().getMonedas());
             List<Articulo> lista = gestorTienda.getArticulos();
             for (int i = 0; i < lista.size(); i++) System.out.println((i+1) + ") " + lista.get(i));

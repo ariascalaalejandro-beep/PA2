@@ -15,53 +15,60 @@ import java.util.*;
  */
 public class GestorCuestionarios {
 
-    public static final int MONEDAS_POR_ACIERTO = 10;
+    public static final int MONEDAS_POR_ACIERTO = 5;
 
-    // 🔸 Guarda por ID de subtema las preguntas ya usadas
-    private final Map<String, Set<Pregunta>> preguntasUsadas = new HashMap<>();
+  
+    private Map<Subtema, Set<Integer>> preguntasUsadas = new HashMap<>();
 
-    /**
-     * Lanza un cuestionario aleatorio del subtema, evitando repeticiones.
-     */
     public int lanzarYCalificar(Subtema subtema, Scanner sc) {
-        List<Pregunta> disponibles = new ArrayList<>(subtema.getPreguntas());
-        if (disponibles.isEmpty()) {
-            System.out.println("⚠️ Este subtema aún no tiene preguntas registradas.");
+        List<Pregunta> preguntas = subtema.getPreguntas();
+        if (preguntas.isEmpty()) {
+            System.out.println("⚠️ No hay preguntas registradas para este subtema.");
             return 0;
         }
 
-        // Obtener las preguntas ya usadas para este subtema
-        Set<Pregunta> usadas = preguntasUsadas.computeIfAbsent(subtema.getId(), k -> new HashSet<>());
+       
+        preguntasUsadas.putIfAbsent(subtema, new HashSet<>());
+        Set<Integer> usadas = preguntasUsadas.get(subtema);
 
-        // Filtrar las no usadas
-        List<Pregunta> noUsadas = new ArrayList<>();
-        for (Pregunta p : disponibles) {
-            if (!usadas.contains(p)) {
-                noUsadas.add(p);
+        
+        if (usadas.size() == preguntas.size()) {
+            usadas.clear();
+        }
+
+        
+        List<Pregunta> seleccionadas = new ArrayList<>();
+        Random r = new Random();
+        while (seleccionadas.size() < 3 && seleccionadas.size() < preguntas.size()) {
+            int idx = r.nextInt(preguntas.size());
+            if (!usadas.contains(idx)) {
+                usadas.add(idx);
+                seleccionadas.add(preguntas.get(idx));
             }
         }
 
-        // Si ya se usaron todas, reiniciar el banco de este subtema
-        if (noUsadas.isEmpty()) {
-            System.out.println("\n🔄 Has respondido todas las preguntas del subtema \"" + subtema.getTitulo() + "\".");
-            System.out.println("Se reinicia el banco de este subtema para nuevas preguntas.");
-            usadas.clear();
-            noUsadas.addAll(disponibles);
+        int aciertos = 0;
+        for (Pregunta p : seleccionadas) {
+            System.out.println("\n📘 " + p.getEnunciado());
+            List<String> opciones = p.getOpciones();
+            for (int i = 0; i < opciones.size(); i++) {
+                System.out.println((i + 1) + ") " + opciones.get(i));
+            }
+            System.out.print("Tu respuesta: ");
+            try {
+                int resp = Integer.parseInt(sc.nextLine()) - 1;
+                if (resp == p.getCorrecta()) {
+                    aciertos++;
+                    System.out.println("✅ ¡Correcto!");
+                } else {
+                    System.out.println("❌ Incorrecto. La respuesta era: " + opciones.get(p.getCorrecta()));
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("❌ Entrada no válida. Se considera incorrecta.");
+            }
         }
 
-        // Mezclar aleatoriamente las preguntas no usadas
-        Collections.shuffle(noUsadas);
-
-        // Tomar máximo 3 preguntas distintas
-        int n = Math.min(3, noUsadas.size());
-        List<Pregunta> elegidas = noUsadas.subList(0, n);
-
-        // Registrar las preguntas como usadas
-        usadas.addAll(elegidas);
-
-        // Crear y ejecutar el cuestionario
-        System.out.println("\nCuestionario del subtema: " + subtema.getTitulo());
-        Cuestionario c = new Cuestionario(elegidas);
-        return c.ejecutarYCalificar(sc);
+        System.out.println("\nHas acertado " + aciertos + " de " + seleccionadas.size());
+        return aciertos;
     }
 }

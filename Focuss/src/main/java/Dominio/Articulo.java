@@ -8,13 +8,17 @@ package Dominio;
  *
  * @author Drakyc AlarkaSG
  */
+
+
 public class Articulo {
     private String nombre;
     private String descripcion;
     private int precio;
 
     public Articulo(String nombre, String descripcion, int precio) {
-        this.nombre = nombre; this.descripcion = descripcion; this.precio = precio;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.precio = precio;
     }
 
     public String getNombre() { return nombre; }

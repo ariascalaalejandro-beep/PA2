@@ -10,20 +10,30 @@ import java.io.Serializable;
  * @author Drakyc AlarkaSG
  */
 public class Estadistica {
-    private int pomodorosCompletos;
-    private int tareasCompletadas;
+    private int clasesTomadas;
     private int monedas;
 
-    public Estadistica() { this.pomodorosCompletos = 0; this.tareasCompletadas = 0; this.monedas = 0; }
+    public Estadistica() {
+        this.clasesTomadas = 0;
+        this.monedas = 0;
+    }
 
-    public void sumarPomodoro() { pomodorosCompletos++; }
-    public void sumarTarea() { tareasCompletadas++; }
-    public void sumarMonedas(int m) { monedas += m; if (monedas < 0) monedas = 0; }
+    public void sumarClase() { clasesTomadas++; }
+    public void sumarMonedas(int cantidad) { monedas += cantidad; }
 
+    public int getClasesTomadas() { return clasesTomadas; }
     public int getMonedas() { return monedas; }
 
     @Override
     public String toString() {
-        return "Pomodoros: " + pomodorosCompletos + " | Tareas: " + tareasCompletadas + " | Monedas: " + monedas;
+        return "Clases tomadas: " + clasesTomadas + " | Monedas: " + monedas;
     }
+    
+    public void restarMonedas(int cantidad) {
+    if (cantidad > 0 && monedas >= cantidad) {
+        monedas -= cantidad;
+    } else {
+        System.out.println("⚠️ No tienes suficientes monedas.");
+    }
+}
 }

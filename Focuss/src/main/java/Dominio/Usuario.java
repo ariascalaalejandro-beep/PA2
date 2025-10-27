@@ -5,52 +5,62 @@
 package Dominio;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 /**
  *
  * @author Drakyc AlarkaSG
  */
-public abstract class Usuario {
-    protected String id;
-    protected String nombre;
-    protected String email;
-    protected String password;
-    protected Estadistica estadistica;
-    protected Inventario inventario;
-    protected List<Materia> materiasUsuario;
+public class Usuario {
+    private String nombre;
+    private String email;
+    private String password;
+    private Estadistica estadistica;
+    private Inventario inventario;
+    private Avatar avatar;
 
-    public Usuario(String id, String nombre, String email, String password) {
-        this.id = id;
+    public Usuario(String nombre, String email, String password) {
         this.nombre = nombre;
         this.email = email;
         this.password = password;
         this.estadistica = new Estadistica();
         this.inventario = new Inventario();
-        this.materiasUsuario = new ArrayList<>();
+        this.avatar = new Avatar();
     }
 
-    public String getId() { return id; }
     public String getNombre() { return nombre; }
     public String getEmail() { return email; }
-    public boolean checkPassword(String p) { return password != null && password.equals(p); }
+    public String getPassword() { return password; }
     public Estadistica getEstadistica() { return estadistica; }
     public Inventario getInventario() { return inventario; }
+    public Avatar getAvatar() { return avatar; }
 
-    // Materias personales
-    public List<Materia> getMateriasUsuario() { return materiasUsuario; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setEmail(String email) { this.email = email; }
+    public void setPassword(String password) { this.password = password; }
 
-    public void agregarMateria(Materia m) {
-        boolean ya = materiasUsuario.stream().anyMatch(x -> x.getNombre().equalsIgnoreCase(m.getNombre()));
-        if (!ya) {
-            materiasUsuario.add(m);
-            System.out.println("✅ Materia '" + m.getNombre() + "' añadida.");
-        } else {
-            System.out.println("⚠️ Ya tienes esa materia.");
-        }
+    @Override
+    public String toString() {
+        return "Usuario: " + nombre + " (" + email + ")";
     }
     
-    private Avatar avatar = new Avatar();
+ private List<Materia> materias = new ArrayList<>();
 
-    public Avatar getAvatar() {
-    return avatar;
+public List<Materia> getMaterias() {
+    return materias;
 }
+
+public void agregarMateria(Materia m) {
+    if (m != null && !materias.contains(m)) {
+        materias.add(m);
+        System.out.println("📚 Materia agregada: " + m.getNombre());
+    } else {
+        System.out.println("⚠️ Ya tienes esa materia o es inválida.");
+    }
+}
+
+    public List<Materia> getMateriasUsuario() {
+    return materias; // devuelve la lista real
+}
+
+
 }

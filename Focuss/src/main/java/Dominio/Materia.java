@@ -10,19 +10,23 @@ import java.util.List;
  * @author Drakyc AlarkaSG
  */
 public class Materia {
-    private String id;
-    private String nombre;
-    private List<Subtema> subtemas;
+    private final String nombre;
+    private final List<Subtema> subtemas;
 
-    public Materia(String id, String nombre) {
-        this.id = id; this.nombre = nombre; this.subtemas = new ArrayList<>();
+    public Materia(String nombre) {
+        this.nombre = nombre;
+        this.subtemas = new ArrayList<>();
     }
 
-    public String getId() { return id; }
     public String getNombre() { return nombre; }
     public List<Subtema> getSubtemas() { return subtemas; }
-    public void agregarSubtema(Subtema s) { subtemas.add(s); }
+
+    public void agregarSubtema(Subtema s) {
+        if (s != null) subtemas.add(s);
+    }
 
     @Override
-    public String toString() { return nombre; }
+    public String toString() {
+        return nombre;
+    }
 }

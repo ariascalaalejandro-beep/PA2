@@ -4,7 +4,6 @@
  */
 package Logica;
 import Dominio.Articulo;
-import Dominio.Recompensa;
 import Dominio.Usuario;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,34 +12,41 @@ import java.util.List;
  * @author Drakyc AlarkaSG
  */
 public class GestorTienda {
+
     private List<Articulo> articulos;
 
     public GestorTienda() {
         articulos = new ArrayList<>();
-        inicializar();
+        inicializarArticulos();
     }
 
-    private void inicializar() {
-        articulos.add(new Articulo("Sombrero de sabiduría", "Aumenta tu concentración", 50));
-        articulos.add(new Articulo("Gafas del conocimiento", "Verás mejor", 80));
-        articulos.add(new Articulo("Capa de productividad", "Te impulsa", 120));
-        articulos.add(new Articulo("Café virtual", "Energía instantánea", 30));
+    private void inicializarArticulos() {
+        articulos.add(new Articulo("Gafas de concentración", "Aumenta tu enfoque mental.", 50));
+        articulos.add(new Articulo("Silla ergonómica", "Mejora tu postura para estudiar.", 80));
+        articulos.add(new Articulo("Lámpara LED", "Ilumina tu escritorio de estudio.", 40));
+        articulos.add(new Articulo("Café virtual", "Te da energía extra para un pomodoro.", 25));
+        articulos.add(new Articulo("Audífonos Focus", "Aíslan el ruido exterior.", 70));
+        articulos.add(new Articulo("Cuaderno digital", "Guarda notas importantes.", 30));
     }
 
-    public List<Articulo> getArticulos() { return articulos; }
+    public List<Articulo> getArticulos() {
+        return articulos;
+    }
 
-    public boolean comprarArticulo(int index, Usuario usuario) {
-        if (index < 0 || index >= articulos.size()) return false;
-        Articulo a = articulos.get(index);
-        int monedas = usuario.getEstadistica().getMonedas();
-        if (monedas >= a.getPrecio()) {
-            usuario.getEstadistica().sumarMonedas(-a.getPrecio());
-            usuario.getInventario().agregar(new Recompensa(a.getNombre(), a.getDescripcion()));
+    public void comprarArticulo(int idx, Usuario u) {
+        if (idx < 0 || idx >= articulos.size()) {
+            System.out.println("❌ Opción inválida.");
+            return;
+        }
+
+        Articulo a = articulos.get(idx);
+
+        if (u.getEstadistica().getMonedas() >= a.getPrecio()) {
+            u.getEstadistica().restarMonedas(a.getPrecio());
+            u.getInventario().agregarArticulo(a);
             System.out.println("✅ Has comprado: " + a.getNombre());
-            return true;
         } else {
             System.out.println("❌ No tienes suficientes monedas.");
-            return false;
         }
     }
 }
